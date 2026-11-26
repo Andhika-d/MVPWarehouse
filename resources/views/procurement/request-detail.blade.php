@@ -63,6 +63,10 @@
                     <p class="font-semibold text-slate-900 mt-0.5">{{ $request->user?->name ?? __('Gudang') }}</p>
                 </div>
                 <div>
+                    <p class="text-xs text-slate-500">{{ __('Ukuran') }}</p>
+                    <p class="font-semibold text-slate-900 mt-0.5">{{ $request->sizeLabel() }}</p>
+                </div>
+                <div>
                     <p class="text-xs text-slate-500">{{ __('Prioritas') }}</p>
                     <p class="mt-0.5"><x-status-badge domain="priority" :status="$request->priority" /></p>
                 </div>

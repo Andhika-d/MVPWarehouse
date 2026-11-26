@@ -38,7 +38,7 @@
                         <span class="cell-meta">{{ $stockRequest->user?->name ?? '—' }}</span>
                     </td>
                     <td><span class="cell-primary">{{ $stockRequest->quantity }} {{ $stockRequest->unit }}</span></td>
-                    <td><span class="cell-meta">{{ $stockRequest->item?->size ?? '—' }}</span></td>
+                    <td><span class="cell-meta">{{ $stockRequest->sizeLabel() }}</span></td>
                     <td><span class="cell-meta">{{ $stockRequest->item?->stock ?? '—' }}{{ $stockRequest->item?->stock !== null && $stockRequest->item?->stock !== '' ? ' '.$stockRequest->item->unit : '' }}</span></td>
                     <td><span class="status">{{ $stockRequest->status }}</span></td>
                     <td>{{ $stockRequest->close_note ?? $stockRequest->review_note ?? '—' }}</td>
@@ -61,7 +61,7 @@
                     <td>{{ $stockRequest->item?->name ?? $stockRequest->item_name ?? 'Barang' }}</td>
                     <td>{{ $stockRequest->user?->name ?? '—' }}</td>
                     <td class="number">{{ $stockRequest->quantity }} {{ $stockRequest->unit }}</td>
-                    <td>{{ $stockRequest->item?->size ?? '—' }}</td>
+                    <td>{{ $stockRequest->sizeLabel() }}</td>
                     <td class="number">{{ $stockRequest->item?->stock ?? '—' }}{{ $stockRequest->item?->stock !== null && $stockRequest->item?->stock !== '' ? ' '.$stockRequest->item->unit : '' }}</td>
                     <td class="status">{{ $stockRequest->status }}</td>
                     <td>{{ $stockRequest->close_note ?? $stockRequest->review_note ?? '—' }}</td>

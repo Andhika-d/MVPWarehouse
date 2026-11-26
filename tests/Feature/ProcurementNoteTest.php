@@ -631,6 +631,61 @@ class ProcurementNoteTest extends TestCase
         $this->assertStringContainsString('>4 Pcs</td>', $landscape->getContent());
     }
 
+    public function test_other_request_size_is_shown_on_note_detail_print_export_and_request_history(): void
+    {
+        $hr = User::factory()->create(['role' => 'hr']);
+        $warehouse = User::factory()->create(['role' => 'gudang']);
+        $note = ProcurementNote::findOrCreateForDate('2026-11-25');
+        $request = StockRequest::create([
+            'user_id' => $warehouse->id,
+            'item_name' => 'Kertas Continuous',
+            'request_kind' => StockRequest::KIND_OTHER,
+            'item_size' => '10 x 15 cm',
+            'quantity' => 2,
+            'unit' => 'Roll',
+            'priority' => 'Biasa',
+            'reason' => 'Kebutuhan operasional',
+            'status' => 'Disetujui',
+            'procurement_note_id' => $note->id,
+        ]);
+
+        $this->assertSame('10 x 15 cm', $request->sizeLabel());
+
+        $this->actingAs($hr)
+            ->get(route('procurement-notes.show', $note))
+            ->assertOk()
+            ->assertSee('Kertas Continuous')
+            ->assertSee('10 x 15 cm');
+
+        foreach (['landscape', 'portrait'] as $orientation) {
+            $this->actingAs($hr)
+                ->get(route('procurement-notes.print', [$note, 'orientation' => $orientation]))
+                ->assertOk()
+                ->assertSee('10 x 15 cm');
+        }
+
+        $this->actingAs($hr)
+            ->get(route('procurement-notes.requests.show', [$note, $request]))
+            ->assertOk()
+            ->assertSee('Ukuran')
+            ->assertSee('10 x 15 cm');
+
+        $response = $this->actingAs($hr)
+            ->get(route('procurement-notes.excel', $note))
+            ->assertOk();
+
+        $path = tempnam(sys_get_temp_dir(), 'procurement-note-test');
+        file_put_contents($path, $response->getContent());
+        $zip = new \ZipArchive();
+        $this->assertTrue($zip->open($path) === true);
+        $sheet = $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        unlink($path);
+
+        $this->assertIsString($sheet);
+        $this->assertStringContainsString('10 x 15 cm', $sheet);
+    }
+
     private function submitRequest(User $warehouse, Item $item, int $quantity): void
     {
         $this->actingAs($warehouse)->post('/gudang/request-barang', [

@@ -113,6 +113,13 @@ class StockRequest extends Model
         return $this->item_size ? $name.' ('.$this->item_size.')' : $name;
     }
 
+    public function sizeLabel(): string
+    {
+        $size = $this->item?->size ?? $this->item_size;
+
+        return filled($size) ? (string) $size : '—';
+    }
+
     public function isActionable(): bool
     {
         return in_array($this->status, self::ACTIONABLE_STATUSES, true);

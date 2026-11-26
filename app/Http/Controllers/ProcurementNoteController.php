@@ -338,7 +338,7 @@ class ProcurementNoteController extends Controller
             $request->priority,
             $request->status,
             ($request->approved_at ?? $decisionHistory?->created_at)?->translatedFormat('d M Y, H:i'),
-            $request->item?->size ?? '—',
+            $request->sizeLabel(),
             $request->item?->stock ?? '—',
             ($request->completed_at ?? $request->closed_at)?->translatedFormat('d M Y, H:i'),
             $request->review_note,
